@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Pescetto — Albergo & Ristorante · Albenga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --terra:     #B85C38;
+    --terra-dk:  #96432A;
+    --teal:      #3A8A8A;
+    --teal-lt:   #4FA8A8;
+    --sand:      #F5EDD8;
+    --sand-dk:   #E8D8B8;
+    --warm:      #FDFAF4;
+    --charcoal:  #2A2018;
+    --muted:     #7A6E5E;
+    --green:     #5A7A3A;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Nunito Sans', sans-serif; background: var(--warm); color: var(--charcoal); overflow-x: hidden; }
+
+  /* DEMO BADGE */
+  .demo-badge {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: var(--terra); color: #fff;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 9px 18px; border-radius: 30px;
+    box-shadow: 0 4px 20px rgba(184,92,56,0.45);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 20px 56px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.4s;
+  }
+  nav.scrolled { background: rgba(253,250,244,0.97); padding: 13px 56px; box-shadow: 0 2px 24px rgba(42,32,24,0.1); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; color: #fff; text-decoration: none; transition: color 0.4s; letter-spacing: 0.04em; }
+  .nav-logo span { font-style: italic; color: #F5C89A; }
+  nav.scrolled .nav-logo { color: var(--charcoal); }
+  nav.scrolled .nav-logo span { color: var(--terra); }
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 13px; font-weight: 400; letter-spacing: 0.05em; transition: color 0.3s; }
+  nav.scrolled .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--terra); }
+  .nav-cta { background: var(--terra); color: #fff; border: none; font-family: 'Nunito Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; padding: 10px 22px; border-radius: 25px; cursor: pointer; transition: all 0.3s; }
+  .nav-cta:hover { background: var(--terra-dk); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; }
+  .hero-bg {
+    position: absolute; inset: -8%;
+    background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=85');
+    background-size: cover; background-position: center 40%;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(105deg, rgba(42,32,24,0.78) 0%, rgba(42,32,24,0.45) 55%, rgba(42,32,24,0.2) 100%);
+  }
+  .hero-wave { position: absolute; bottom: -1px; left: 0; right: 0; }
+  .hero-content { position: relative; padding: 0 56px; max-width: 680px; color: #fff; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 25px;
+    padding: 7px 16px; font-size: 12px; letter-spacing: 0.08em; margin-bottom: 28px;
+    opacity: 0; animation: up 0.7s 0.3s forwards;
+  }
+  .hero-badge-dot { width: 7px; height: 7px; background: var(--terra); border-radius: 50%; }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(54px, 6.5vw, 88px); font-weight: 400; line-height: 1.0;
+    margin-bottom: 10px;
+    opacity: 0; animation: up 1s 0.5s forwards;
+  }
+  .hero-title em { font-style: italic; color: #F5C89A; display: block; }
+  .hero-slogan {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(18px, 2.2vw, 26px); font-weight: 300;
+    color: rgba(255,255,255,0.75); margin-bottom: 42px;
+    opacity: 0; animation: up 0.9s 0.75s forwards;
+  }
+  .hero-slogan::before { content: '— '; }
+  .hero-actions { display: flex; gap: 18px; align-items: center; opacity: 0; animation: up 0.9s 0.95s forwards; }
+  .btn-main { background: var(--terra); color: #fff; border: none; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; padding: 15px 34px; border-radius: 30px; cursor: pointer; text-decoration: none; transition: all 0.3s; }
+  .btn-main:hover { background: var(--terra-dk); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(184,92,56,0.45); }
+  .btn-outline { color: rgba(255,255,255,0.85); font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color 0.3s; }
+  .btn-outline:hover { color: #fff; }
+  .btn-circle { width: 38px; height: 38px; border: 1px solid rgba(255,255,255,0.35); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+  /* STRIP */
+  .strip { background: var(--teal); padding: 0 56px; display: flex; justify-content: center; gap: 0; overflow: hidden; }
+  .strip-item { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.9); font-size: 13px; padding: 18px 36px; border-right: 1px solid rgba(255,255,255,0.15); }
+  .strip-item:last-child { border-right: none; }
+  .strip-icon { font-size: 18px; }
+
+  /* SECTION LABELS */
+  .label { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--terra); font-weight: 700; display: block; margin-bottom: 12px; }
+  .title { font-family: 'Playfair Display', serif; font-size: clamp(34px, 4vw, 54px); font-weight: 400; line-height: 1.1; color: var(--charcoal); margin-bottom: 18px; }
+  .title em { font-style: italic; color: var(--terra); }
+  .body-text { font-size: 16px; line-height: 1.85; color: var(--muted); font-weight: 300; }
+
+  /* ABOUT */
+  .about { padding: 110px 56px; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .about-imgs { position: relative; height: 540px; }
+  .about-img-main { position: absolute; top: 0; left: 0; width: 75%; height: 78%; object-fit: cover; border-radius: 4px 60px 4px 4px; }
+  .about-img-sec { position: absolute; bottom: 0; right: 0; width: 50%; height: 46%; object-fit: cover; border-radius: 4px; border: 5px solid var(--warm); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+  .about-pill { position: absolute; bottom: 48%; left: 54%; background: var(--terra); color: #fff; padding: 16px 20px; border-radius: 12px; text-align: center; box-shadow: 0 8px 28px rgba(184,92,56,0.4); z-index: 2; white-space: nowrap; }
+  .about-pill-big { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; line-height: 1; }
+  .about-pill-sm { font-size: 10px; letter-spacing: 0.1em; opacity: 0.85; margin-top: 3px; }
+  .about-body { margin-top: 32px; }
+  .about-note { margin-top: 28px; padding: 18px 20px; background: var(--sand); border-left: 3px solid var(--teal); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .about-note strong { color: var(--charcoal); }
+
+  /* RISTORANTE banner */
+  .rist-banner { background: var(--charcoal); padding: 80px 56px; }
+  .rist-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+  .rist-img { height: 420px; overflow: hidden; border-radius: 12px; }
+  .rist-img img { width: 100%; height: 100%; object-fit: cover; }
+  .rist-text .label { color: #D4B896; }
+  .rist-text .title { color: #fff; }
+  .rist-text .body-text { color: rgba(255,255,255,0.55); }
+  .rist-detail { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: rgba(255,255,255,0.65); font-size: 14px; }
+  .rist-icon { color: var(--terra); font-size: 18px; }
+
+  /* CAMERE */
+  .camere { padding: 110px 56px; background: var(--sand); }
+  .camere-header { max-width: 1280px; margin: 0 auto 56px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
+  .camere-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1280px; margin: 0 auto; }
+  .camera { background: var(--warm); border-radius: 16px; overflow: hidden; transition: transform 0.35s, box-shadow 0.35s; }
+  .camera:hover { transform: translateY(-7px); box-shadow: 0 20px 50px rgba(42,32,24,0.13); }
+  .camera-img { height: 230px; overflow: hidden; position: relative; }
+  .camera-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .camera:hover .camera-img img { transform: scale(1.06); }
+  .camera-tag { position: absolute; top: 14px; left: 14px; background: var(--terra); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 13px; border-radius: 20px; }
+  .camera-body { padding: 26px; }
+  .camera-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 500; margin-bottom: 8px; }
+  .camera-sub { font-size: 13px; font-weight: 600; color: var(--teal); letter-spacing: 0.04em; margin-bottom: 12px; }
+  .camera-desc { font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 300; margin-bottom: 20px; }
+  .camera-features { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .feat { background: var(--sand); color: var(--muted); font-size: 11px; padding: 4px 12px; border-radius: 15px; }
+  .camera-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; border-top: 1px solid var(--sand-dk); }
+  .camera-price { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--terra); }
+  .camera-price small { font-family: 'Nunito Sans', sans-serif; font-size: 12px; color: var(--muted); font-weight: 300; }
+  .camera-btn { background: var(--teal); color: #fff; border: none; font-family: 'Nunito Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; padding: 10px 18px; border-radius: 20px; cursor: pointer; text-decoration: none; transition: background 0.3s; }
+  .camera-btn:hover { background: #2d7070; }
+
+  /* POSIZIONE */
+  .posizione { padding: 110px 56px; background: var(--warm); }
+  .pos-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .pos-list { display: flex; flex-direction: column; gap: 0; margin-top: 36px; }
+  .pos-item { display: flex; align-items: center; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--sand-dk); }
+  .pos-item:first-child { border-top: 1px solid var(--sand-dk); }
+  .pos-dist { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 500; color: var(--terra); min-width: 80px; }
+  .pos-name { font-size: 15px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+  .pos-type { font-size: 12px; color: var(--muted); }
+  .pos-map { border-radius: 16px; overflow: hidden; height: 480px; background: var(--sand); display: flex; align-items: center; justify-content: center; }
+  .pos-map iframe { width: 100%; height: 100%; border: none; }
+  .pos-map-placeholder { text-align: center; color: var(--muted); }
+  .pos-map-placeholder .icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* PREZZI */
+  .prezzi { padding: 100px 56px; background: var(--charcoal); color: #fff; }
+  .prezzi-inner { max-width: 1280px; margin: 0 auto; }
+  .prezzi-header { text-align: center; max-width: 560px; margin: 0 auto 56px; }
+  .prezzi-header .title { color: #fff; }
+  .prezzi-header .body-text { color: rgba(255,255,255,0.5); }
+  .prezzi-note { text-align: center; font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 40px; }
+  .prezzi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .prezzo-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 36px 28px; text-align: center; transition: all 0.3s; }
+  .prezzo-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-4px); }
+  .prezzo-card.featured { background: var(--terra); border-color: var(--terra); }
+  .prezzo-tipo { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+  .prezzo-card.featured .prezzo-tipo { color: rgba(255,255,255,0.8); }
+  .prezzo-num { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 400; color: #fff; line-height: 1; }
+  .prezzo-num span { font-size: 20px; }
+  .prezzo-range { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 8px; }
+  .prezzo-card.featured .prezzo-range { color: rgba(255,255,255,0.7); }
+  .prezzo-desc { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 20px; line-height: 1.6; }
+  .prezzo-card.featured .prezzo-desc { color: rgba(255,255,255,0.8); }
+  .prezzi-caparra { max-width: 600px; margin: 40px auto 0; text-align: center; font-size: 13px; color: rgba(255,255,255,0.35); line-height: 1.7; }
+
+  /* CONTATTI */
+  .contatti { padding: 110px 56px; background: var(--sand); }
+  .cont-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: start; }
+  .cont-info { margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
+  .cont-row { display: flex; align-items: flex-start; gap: 16px; }
+  .cont-icon { width: 46px; height: 46px; background: var(--terra); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; color: #fff; }
+  .cont-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .cont-val { font-size: 16px; font-weight: 600; color: var(--charcoal); }
+  .cont-form { background: var(--warm); border-radius: 20px; padding: 40px; box-shadow: 0 8px 40px rgba(42,32,24,0.08); }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 28px; }
+  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .f-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .f-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .f-input { background: var(--sand); border: 1px solid var(--sand-dk); border-radius: 8px; color: var(--charcoal); padding: 13px 16px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.3s; width: 100%; }
+  .f-input:focus { border-color: var(--terra); }
+  .f-select { background: var(--sand); border: 1px solid var(--sand-dk); border-radius: 8px; color: var(--charcoal); padding: 13px 16px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; outline: none; width: 100%; appearance: none; cursor: pointer; }
+  .f-btn { width: 100%; background: var(--terra); color: #fff; border: none; border-radius: 30px; padding: 16px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; transition: all 0.3s; margin-top: 6px; }
+  .f-btn:hover { background: var(--terra-dk); box-shadow: 0 8px 24px rgba(184,92,56,0.4); }
+
+  /* FOOTER */
+  footer { background: #1A1208; padding: 50px 56px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+  .f-logo { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; font-weight: 400; }
+  .f-logo span { font-style: italic; color: var(--terra); }
+  .f-center { text-align: center; font-size: 12px; color: rgba(255,255,255,0.25); line-height: 1.9; }
+  .f-credit { font-size: 12px; color: rgba(255,255,255,0.25); }
+  .f-credit a { color: var(--terra); text-decoration: none; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.75s ease, transform 0.75s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; } .d4 { transition-delay: 0.4s; }
+  @keyframes up { to { opacity: 1; transform: translateY(0); } }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 22px; } nav.scrolled { padding: 12px 22px; } .nav-links { display: none; }
+    .hero-content { padding: 0 22px; }
+    .about { grid-template-columns: 1fr; padding: 70px 22px; gap: 40px; }
+    .about-imgs { height: 320px; }
+    .rist-inner { grid-template-columns: 1fr; padding: 60px 22px; } .rist-inner { gap: 40px; }
+    .camere { padding: 70px 22px; } .camere-grid { grid-template-columns: 1fr; }
+    .camere-header { flex-direction: column; }
+    .posizione { padding: 70px 22px; } .pos-inner { grid-template-columns: 1fr; gap: 40px; }
+    .prezzi { padding: 70px 22px; } .prezzi-grid { grid-template-columns: 1fr; }
+    .contatti { padding: 70px 22px; } .cont-inner { grid-template-columns: 1fr; gap: 40px; }
+    .f-row { grid-template-columns: 1fr; }
+    footer { padding: 40px 22px; flex-direction: column; text-align: center; }
+    .strip { flex-wrap: wrap; padding: 14px 22px; gap: 0; }
+    .strip-item { padding: 10px 16px; border-right: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-badge">Demo — Zuccala Studio</div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Hotel <span>Pescetto</span></a>
+  <ul class="nav-links">
+    <li><a href="#camere">Camere</a></li>
+    <li><a href="#ristorante">Ristorante</a></li>
+    <li><a href="#posizione">Dove siamo</a></li>
+    <li><a href="#contatti">Contatti</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contatti').scrollIntoView({behavior:'smooth'})">Prenota ora</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <svg class="hero-wave" viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="display:block;height:80px;">
+    <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#FDFAF4"/>
+  </svg>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="hero-badge-dot"></div> Albergo · Ristorante · Albenga dal 1960</div>
+    <h1 class="hero-title">Hotel<br><em>Pescetto</em></h1>
+    <p class="hero-slogan">per farvi sentire a casa</p>
+    <div class="hero-actions">
+      <a href="#contatti" class="btn-main">Prenota ora</a>
+      <a href="#camere" class="btn-outline"><div class="btn-circle">↓</div> Le nostre camere</a>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-item"><span class="strip-icon">🏛️</span> 200m dal centro storico</div>
+  <div class="strip-item"><span class="strip-icon">🌊</span> 800m dal mare</div>
+  <div class="strip-item"><span class="strip-icon">🍽️</span> Ristorante in loco</div>
+  <div class="strip-item"><span class="strip-icon">🅿️</span> Parcheggio gratuito</div>
+  <div class="strip-item"><span class="strip-icon">📅</span> Aperto tutto l'anno</div>
+</div>
+
+<!-- ABOUT -->
+<section style="background:var(--warm); padding-top:0;">
+  <div class="about">
+    <div class="about-imgs reveal">
+      <img class="about-img-main" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80" alt="Hotel Pescetto Albenga">
+      <img class="about-img-sec" src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&q=80" alt="Albenga centro storico">
+      <div class="about-pill">
+        <div class="about-pill-big">★4</div>
+        <div class="about-pill-sm">Ospiti soddisfatti</div>
+      </div>
+    </div>
+    <div>
+      <span class="label reveal">Chi siamo</span>
+      <h2 class="title reveal d1">Benvenuti ad <em>Albenga,</em><br>storica città delle<br>Torri e della Fionda</h2>
+      <p class="body-text reveal d2">Hotel Pescetto si trova a soli 200 metri dal centro storico e a 800 metri dal mare. Una posizione ideale per chi vuole vivere la vera Albenga — tra vicoli medievali, la Riviera Ligure e la cucina locale — senza rinunciare al comfort.</p>
+      <div class="about-note reveal d3">
+        <strong>Posizione strategica:</strong> siamo a 50m dalla Clinica San Michele e a 1,4km dal nuovo Ospedale di Albenga — ideali per familiari di pazienti o soggiorni legati a cure mediche.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RISTORANTE -->
+<section class="rist-banner" id="ristorante">
+  <div class="rist-inner">
+    <div class="rist-img reveal">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=85" alt="Ristorante Hotel Pescetto">
+    </div>
+    <div class="rist-text">
+      <span class="label reveal">Il nostro ristorante</span>
+      <h2 class="title reveal d1">Cucina ligure,<br>sapori <em>autentici</em></h2>
+      <p class="body-text reveal d2">Il ristorante dell'Hotel Pescetto è un punto di riferimento per la cucina tradizionale ligure ad Albenga. Ambiente elegante, atmosfera familiare e piatti che raccontano il territorio — dal pesto al basilico di Albenga ai pesci freschi della Riviera.</p>
+      <div class="rist-detail reveal d3"><span class="rist-icon">🕐</span> Aperto a pranzo e cena · Riservato agli ospiti e al pubblico</div>
+      <div class="rist-detail reveal d3"><span class="rist-icon">🍷</span> Selezione di vini liguri · Menù stagionale</div>
+      <div class="rist-detail reveal d3"><span class="rist-icon">📞</span> Prenotazioni: 0182 50747</div>
+    </div>
+  </div>
+</section>
+
+<!-- CAMERE -->
+<section class="camere" id="camere">
+  <div class="camere-header">
+    <div>
+      <span class="label reveal">Le nostre camere</span>
+      <h2 class="title reveal d1">Tre tipologie,<br>un solo <em>comfort</em></h2>
+    </div>
+    <p class="body-text reveal" style="max-width:320px">Ogni camera è pensata per garantire il massimo relax, con bagno privato e tutti i servizi essenziali.</p>
+  </div>
+  <div class="camere-grid">
+    <div class="camera reveal">
+      <div class="camera-img">
+        <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&q=80" alt="Camera Superior">
+        <div class="camera-tag">Più richiesta</div>
+      </div>
+      <div class="camera-body">
+        <div class="camera-name">Superior</div>
+        <div class="camera-sub">Stile elegante e raffinato</div>
+        <p class="camera-desc">Arredate con uno stile elegante e raffinato, dispongono di ogni comfort. La scelta ideale per chi non vuole rinunciare a nulla.</p>
+        <div class="camera-features">
+          <span class="feat">❄️ Aria condizionata</span>
+          <span class="feat">📶 Wi-Fi</span>
+          <span class="feat">🚿 Bagno privato</span>
+          <span class="feat">☎️ Telefono</span>
+        </div>
+        <div class="camera-foot">
+          <div class="camera-price">€ 55<small>–100 / notte</small></div>
+          <a href="#contatti" class="camera-btn">Prenota</a>
+        </div>
+      </div>
+    </div>
+    <div class="camera reveal d1">
+      <div class="camera-img">
+        <img src="https://images.unsplash.com/photo-1591088398332-8a7791972843?w=800&q=80" alt="Camera Standard">
+        <div class="camera-tag" style="background:var(--teal)">Classica</div>
+      </div>
+      <div class="camera-body">
+        <div class="camera-name">Standard</div>
+        <div class="camera-sub">Ambienti tenui e luminosi</div>
+        <p class="camera-desc">Disposte in ambienti luminosi con colori tenui e rasserenanti, garantiscono il massimo relax per un soggiorno sereno.</p>
+        <div class="camera-features">
+          <span class="feat">🌡️ Riscaldamento</span>
+          <span class="feat">🚿 Bagno privato</span>
+          <span class="feat">☎️ Telefono</span>
+          <span class="feat">💨 Phon</span>
+        </div>
+        <div class="camera-foot">
+          <div class="camera-price">€ 55<small>–100 / notte</small></div>
+          <a href="#contatti" class="camera-btn">Prenota</a>
+        </div>
+      </div>
+    </div>
+    <div class="camera reveal d2">
+      <div class="camera-img">
+        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80" alt="Camera Economic">
+        <div class="camera-tag" style="background:var(--green)">Risparmio</div>
+      </div>
+      <div class="camera-body">
+        <div class="camera-name">Economic</div>
+        <div class="camera-sub">Ambiente tranquillo e comodo</div>
+        <p class="camera-desc">Accoglienti e confortevoli, ideali per chi viaggia per lavoro o per chi vuole soggiornare in un ambiente armonioso e rilassante.</p>
+        <div class="camera-features">
+          <span class="feat">🌡️ Riscaldamento</span>
+          <span class="feat">🚿 Bagno privato</span>
+          <span class="feat">☎️ Telefono</span>
+          <span class="feat">💨 Phon</span>
+        </div>
+        <div class="camera-foot">
+          <div class="camera-price">€ 55<small>–100 / notte</small></div>
+          <a href="#contatti" class="camera-btn">Prenota</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POSIZIONE -->
+<section class="posizione" id="posizione">
+  <div class="pos-inner">
+    <div>
+      <span class="label reveal">Dove siamo</span>
+      <h2 class="title reveal d1">Nel cuore di <em>Albenga,</em><br>vicini a tutto</h2>
+      <p class="body-text reveal d2">Via Dalmazia 8, 17031 Albenga (SV) — una posizione privilegiata a due passi dal centro medievale e a pochi minuti dalla Riviera Ligure.</p>
+      <div class="pos-list reveal d2">
+        <div class="pos-item">
+          <div class="pos-dist">200m</div>
+          <div><div class="pos-name">Centro Storico Medievale</div><div class="pos-type">Le Torri e la Cattedrale di Albenga</div></div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-dist">800m</div>
+          <div><div class="pos-name">Mare · Spiagge della Riviera</div><div class="pos-type">Riviera Ligure di Ponente</div></div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-dist">50m</div>
+          <div><div class="pos-name">Clinica San Michele</div><div class="pos-type">Struttura sanitaria privata</div></div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-dist">1,4km</div>
+          <div><div class="pos-name">Ospedale N.S. Misericordia</div><div class="pos-type">Ospedale civile di Albenga</div></div>
+        </div>
+        <div class="pos-item">
+          <div class="pos-dist">200m</div>
+          <div><div class="pos-name">Tennis Club · Via Isonzo</div><div class="pos-type">Campi da tennis</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pos-map reveal d1">
+      <iframe
+        src="https://www.openstreetmap.org/export/embed.html?bbox=8.196,44.043,8.226,44.058&layer=mapnik&marker=44.0505,8.2115"
+        allowfullscreen loading="lazy">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- PREZZI -->
+<section class="prezzi">
+  <div class="prezzi-inner">
+    <div class="prezzi-header">
+      <span class="label reveal" style="color:#D4B896">Tariffe</span>
+      <h2 class="title reveal d1">Prezzi chiari,<br>nessuna <em>sorpresa</em></h2>
+      <p class="body-text reveal d2">L'Hotel Pescetto è aperto tutto l'anno. I prezzi variano in base alla stagione.</p>
+    </div>
+    <p class="prezzi-note reveal">Prezzi indicativi a persona. Colazione inclusa nelle formule pensione.</p>
+    <div class="prezzi-grid">
+      <div class="prezzo-card reveal">
+        <div class="prezzo-tipo">Pernottamento</div>
+        <div class="prezzo-num"><span>€</span>55</div>
+        <div class="prezzo-range">fino a € 100 · a persona</div>
+        <div class="prezzo-desc">Solo pernottamento con colazione. Ideale per soggiorni brevi e viaggi di lavoro.</div>
+      </div>
+      <div class="prezzo-card featured reveal d1">
+        <div class="prezzo-tipo">Mezza Pensione</div>
+        <div class="prezzo-num"><span>€</span>60</div>
+        <div class="prezzo-range">fino a € 130 · a persona</div>
+        <div class="prezzo-desc">Pernottamento + colazione + cena al ristorante. Min. 3 giorni. Bevande escluse.</div>
+      </div>
+      <div class="prezzo-card reveal d2">
+        <div class="prezzo-tipo">Pensione Completa</div>
+        <div class="prezzo-num"><span>€</span>65</div>
+        <div class="prezzo-range">fino a € 115 · a persona</div>
+        <div class="prezzo-desc">Pernottamento + colazione + pranzo + cena. Min. 3 giorni. Bevande escluse.</div>
+      </div>
+    </div>
+    <p class="prezzi-caparra reveal">Prenotazione garantita con caparra confirmatoria del 30% (min. € 100) tramite bonifico bancario o vaglia postale intestato a Hotel Pescetto — Via Dalmazia 8, 17031 Albenga (SV).</p>
+  </div>
+</section>
+
+<!-- CONTATTI -->
+<section class="contatti" id="contatti">
+  <div class="cont-inner">
+    <div>
+      <span class="label reveal">Prenotazioni & Contatti</span>
+      <h2 class="title reveal d1">Siamo qui<br>per <em>voi</em></h2>
+      <p class="body-text reveal d2">Contattateci per disponibilità, informazioni o richieste speciali. Rispondiamo sempre entro poche ore.</p>
+      <div class="cont-info reveal d2">
+        <div class="cont-row">
+          <div class="cont-icon">📞</div>
+          <div><div class="cont-label">Telefono</div><div class="cont-val">0182 50747 · 335 524 6470</div></div>
+        </div>
+        <div class="cont-row">
+          <div class="cont-icon">✉️</div>
+          <div><div class="cont-label">Email</div><div class="cont-val">info@hotelpescetto.it</div></div>
+        </div>
+        <div class="cont-row">
+          <div class="cont-icon">📍</div>
+          <div><div class="cont-label">Indirizzo</div><div class="cont-val">Via Dalmazia 8<br>17031 Albenga (SV)</div></div>
+        </div>
+        <div class="cont-row">
+          <div class="cont-icon">🕐</div>
+          <div><div class="cont-label">Apertura</div><div class="cont-val">Aperto tutto l'anno</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cont-form reveal d1">
+      <div class="form-title">Richiedi disponibilità</div>
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Nome</label><input class="f-input" type="text" placeholder="Il vostro nome"></div>
+        <div class="f-group"><label class="f-label">Cognome</label><input class="f-input" type="text" placeholder="Cognome"></div>
+      </div>
+      <div class="f-group"><label class="f-label">Email</label><input class="f-input" type="email" placeholder="vostra@email.com"></div>
+      <div class="f-row">
+        <div class="f-group"><label class="f-label">Arrivo</label><input class="f-input" type="date"></div>
+        <div class="f-group"><label class="f-label">Partenza</label><input class="f-input" type="date"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label class="f-label">Camera</label>
+          <select class="f-select">
+            <option>Camera Superior</option>
+            <option>Camera Standard</option>
+            <option>Camera Economic</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Formula</label>
+          <select class="f-select">
+            <option>Solo pernottamento</option>
+            <option>Mezza pensione</option>
+            <option>Pensione completa</option>
+          </select>
+        </div>
+      </div>
+      <button class="f-btn" type="button">Invia Richiesta →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">Hotel <span>Pescetto</span></div>
+  <div class="f-center">
+    Via Dalmazia 8 · 17031 Albenga (SV) · Riviera Ligure di Ponente<br>
+    Tel: 0182 50747 · 335 524 6470 · info@hotelpescetto.it<br>
+    © 2025 Hotel Pescetto. Tutti i diritti riservati.
+  </div>
+  <div class="f-credit">Sito realizzato da <a href="mailto:ZuccalaStudio@gmail.com">Zuccala Studio</a></div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 50));
+
+  const heroBg = document.getElementById('heroBg');
+  window.addEventListener('scroll', () => {
+    heroBg.style.transform = `translateY(${scrollY * 0.3}px)`;
+  }, { passive: true });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
